@@ -9,6 +9,9 @@ run:
 help:
 		go run apis/services/sales/main.go --help
 
+version:
+		go run apis/services/sales/main.go --version
+
 # ==============================================================================
 # Modules support
 

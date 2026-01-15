@@ -44,7 +44,6 @@ func run(ctx context.Context, log *logger.Logger) error {
 		ctx,
 		"startup",
 		"GOMAXPROCS", runtime.GOMAXPROCS(0),
-		"tag", tag,
 	)
 
 	// -------------------------------------------------------------------------
@@ -77,6 +76,30 @@ func run(ctx context.Context, log *logger.Logger) error {
 		}
 		return fmt.Errorf("parsing config: %w", err)
 	}
+
+	// -------------------------------------------------------------------------
+	// App Starting
+
+	log.Info(
+		ctx,
+		"starting service",
+		"version", cfg.Build,
+	)
+	defer log.Info(ctx, "shutdown complete")
+
+	out, err := conf.String(&cfg)
+	if err != nil {
+		return fmt.Errorf("generating config for output: %w", err)
+	}
+	log.Info(
+		ctx,
+		"startup",
+		"config", out,
+	)
+
+	log.BuildInfo(ctx)
+
+	// -------------------------------------------------------------------------
 
 	shutdown := make(chan os.Signal, 1)
 	signal.Notify(shutdown, syscall.SIGINT, syscall.SIGTERM)
