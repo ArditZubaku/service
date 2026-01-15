@@ -42,6 +42,12 @@ spec:
         - name: sales
           image: sales-image
 
+          env:
+            - name: GOMAXPROCS
+              valueFrom:
+                resourceFieldRef:
+                  # Set max go threads to the exact number of CPUs provisioned in K8s
+                  resource: limits.cpu
 ---
 apiVersion: v1
 kind: Service
