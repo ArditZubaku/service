@@ -130,4 +130,4 @@ metrics-view-sc:
 	expvarmon -ports="localhost:3010" -vars="build,requests,goroutines,errors,panics,mem:memstats.HeapAlloc,mem:memstats.HeapSys,mem:memstats.Sys"
 
 statsviz:
-	open http://localhost:3010/debug/statsviz
+	@echo "Statsviz running at http://localhost:3010/debug/statsviz"
