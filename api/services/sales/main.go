@@ -3,13 +3,16 @@ package main
 import (
 	"context"
 	"errors"
+	"expvar"
 	"fmt"
+	"net/http"
 	"os"
 	"os/signal"
 	"runtime"
 	"syscall"
 	"time"
 
+	"github.com/ArditZubaku/service/app/sdk/debug"
 	"github.com/ArditZubaku/service/foundation/logger"
 
 	"github.com/ardanlabs/conf/v3"
@@ -100,13 +103,48 @@ func run(ctx context.Context, log *logger.Logger) error {
 
 	log.BuildInfo(ctx)
 
+	expvar.NewString("build").Set(cfg.Build)
+
+	// -------------------------------------------------------------------------
+	// Start Debug Service
+
+	go func() {
+		log.Info(
+			ctx,
+			"startup",
+			"status", "debug v1 router started",
+			"host", cfg.Web.DebugHost,
+		)
+
+		if err := http.ListenAndServe(cfg.Web.DebugHost, debug.Mux(ctx, log)); err != nil {
+			log.Error(
+				ctx,
+				"shutdown",
+				"status", "debug v1 router closed",
+				"host", cfg.Web.DebugHost,
+				"err", err,
+			)
+		}
+	}()
+
 	// -------------------------------------------------------------------------
 
 	shutdown := make(chan os.Signal, 1)
 	signal.Notify(shutdown, syscall.SIGINT, syscall.SIGTERM)
 	sig := <-shutdown
-	log.Info(ctx, "shutdown", "status", "shutdown started", "signal", sig)
-	defer log.Info(ctx, "shutdown", "status", "shutdown complete", "signal", sig)
+	log.Info(
+		ctx,
+		"shutdown",
+		"status", "shutdown started",
+		"signal", sig,
+	)
+
+	defer log.Info(
+		ctx,
+		"shutdown",
+		"status", "shutdown complete",
+		"signal", sig,
+	)
 
 	return nil
 }
