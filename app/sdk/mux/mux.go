@@ -3,26 +3,16 @@
 package mux
 
 import (
-	"encoding/json"
 	"net/http"
+
+	"github.com/ArditZubaku/service/app/domain/checkapp"
 )
 
 // WebAPI constructs a http.Handler with all application routes bound.
 func WebAPI() *http.ServeMux {
 	mux := http.NewServeMux()
 
-	var h http.HandlerFunc = func(w http.ResponseWriter, r *http.Request) {
-		status := struct {
-			Status string `json:"status"`
-		}{
-			Status: "OK",
-		}
-
-		//nolint
-		json.NewEncoder(w).Encode(status)
-	}
-
-	mux.HandleFunc("GET /test", h)
+	checkapp.Routes(mux)
 
 	return mux
 }
