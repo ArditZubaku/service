@@ -12,6 +12,9 @@ help:
 version:
 		go run api/services/sales/main.go --version
 
+curl-test:
+		curl -il -X GET http://localhost:3000/test
+
 # ==============================================================================
 # Modules support
 
