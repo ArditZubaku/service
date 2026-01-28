@@ -2,28 +2,28 @@
 package checkapp
 
 import (
-	"encoding/json"
+	"context"
 	"net/http"
+
+	"github.com/ArditZubaku/service/foundation/web"
 )
 
-func liveness(w http.ResponseWriter, r *http.Request) {
+func liveness(ctx context.Context, w http.ResponseWriter, r *http.Request) error {
 	status := struct {
 		Status string `json:"status"`
 	}{
 		Status: "OK",
 	}
 
-	//nolint
-	json.NewEncoder(w).Encode(status)
+	return web.Respond(ctx, w, status, http.StatusOK)
 }
 
-func readiness(w http.ResponseWriter, r *http.Request) {
+func readiness(ctx context.Context, w http.ResponseWriter, r *http.Request) error {
 	status := struct {
 		Status string `json:"status"`
 	}{
 		Status: "OK",
 	}
 
-	//nolint
-	json.NewEncoder(w).Encode(status)
+	return web.Respond(ctx, w, status, http.StatusOK)
 }
