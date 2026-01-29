@@ -2,42 +2,46 @@ package mid
 
 import (
 	"context"
-	"net/http"
+	"fmt"
 
 	"github.com/ArditZubaku/service/foundation/logger"
-	"github.com/ArditZubaku/service/foundation/web"
 )
 
-func Logger(log *logger.Logger) web.MidHandler {
-	var m web.MidHandler = func(handler web.Handler) web.Handler {
-		var h web.Handler = func(
-			ctx context.Context,
-			w http.ResponseWriter,
-			r *http.Request,
-		) error {
-			log.Info(
-				ctx,
-				"request started",
-				"method", r.Method,
-				"path", r.URL.Path,
-				"remoteaddr", r.RemoteAddr,
-			)
+// Logger is a protocol agnostic logger that writes information about the request to the logs.
+func Logger(
+	ctx context.Context,
+	log *logger.Logger,
+	handler Handler,
+	path,
+	rawQuery,
+	method,
+	remoteAddr string,
+) error {
+	// v := web.GetValues(ctx)
 
-			err := handler(ctx, w, r)
-
-			log.Info(
-				ctx,
-				"request completed",
-				"method", r.Method,
-				"path", r.URL.Path,
-				"remoteaddr", r.RemoteAddr,
-			)
-
-			return err
-		}
-
-		return h
+	if rawQuery != "" {
+		path = fmt.Sprintf("%s?%s", path, rawQuery)
 	}
 
-	return m
+	log.Info(
+		ctx,
+		"request started",
+		"method", method,
+		"path", path,
+		"remoteaddr", remoteAddr,
+	)
+
+	err := handler(ctx)
+
+	log.Info(
+		ctx,
+		"request completed",
+		"method", method,
+		"path", path,
+		"remoteaddr", remoteAddr,
+		// "statuscode", v.StatusCode,
+		// "since", time.Since(v.Now).String(),
+	)
+
+	return err
 }
