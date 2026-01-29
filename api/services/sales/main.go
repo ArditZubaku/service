@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ArditZubaku/service/api/http/mid"
 	"github.com/ArditZubaku/service/app/sdk/debug"
 	"github.com/ArditZubaku/service/app/sdk/mux"
 	"github.com/ArditZubaku/service/foundation/logger"
@@ -138,7 +139,7 @@ func run(ctx context.Context, log *logger.Logger) error {
 
 	api := http.Server{
 		Addr:         cfg.Web.APIHost,
-		Handler:      mux.WebAPI(log, shutdown),
+		Handler:      mux.WebAPI(shutdown, mid.Logger(log)),
 		ReadTimeout:  cfg.Web.ReadTimeout,
 		WriteTimeout: cfg.Web.WriteTimeout,
 		IdleTimeout:  cfg.Web.IdleTimeout,
