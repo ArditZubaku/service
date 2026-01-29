@@ -21,6 +21,9 @@ curl-live:
 curl-ready:
 		curl -il -X GET http://localhost:3000/readiness
 
+curl-testerr:
+		curl -il -X GET http://localhost:3000/testerr
+
 # ==============================================================================
 # Modules support
 
