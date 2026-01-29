@@ -3,8 +3,10 @@ package mid
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/ArditZubaku/service/foundation/logger"
+	"github.com/ArditZubaku/service/foundation/web"
 )
 
 // Logger is a protocol agnostic logger that writes information about the request to the logs.
@@ -17,7 +19,7 @@ func Logger(
 	method,
 	remoteAddr string,
 ) error {
-	// v := web.GetValues(ctx)
+	v := web.GetValues(ctx)
 
 	if rawQuery != "" {
 		path = fmt.Sprintf("%s?%s", path, rawQuery)
@@ -28,7 +30,7 @@ func Logger(
 		"request started",
 		"method", method,
 		"path", path,
-		"remoteaddr", remoteAddr,
+		"remoteAddr", remoteAddr,
 	)
 
 	err := handler(ctx)
@@ -38,9 +40,9 @@ func Logger(
 		"request completed",
 		"method", method,
 		"path", path,
-		"remoteaddr", remoteAddr,
-		// "statuscode", v.StatusCode,
-		// "since", time.Since(v.Now).String(),
+		"remoteAddr", remoteAddr,
+		"statusCode", v.StatusCode,
+		"took", time.Since(v.Timestamp).String(),
 	)
 
 	return err
