@@ -12,10 +12,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ArditZubaku/service/api/http/mid"
+	"github.com/ArditZubaku/service/api/http/sdk/mid"
 	"github.com/ArditZubaku/service/app/sdk/debug"
 	"github.com/ArditZubaku/service/app/sdk/mux"
 	"github.com/ArditZubaku/service/foundation/logger"
+	"github.com/ArditZubaku/service/foundation/web"
 
 	"github.com/ardanlabs/conf/v3"
 )
@@ -31,7 +32,17 @@ func main() {
 		},
 	}
 
-	log = logger.NewWithEvents(os.Stdout, logger.LevelInfo, "SALES", nil, events)
+	traceIDFn := func(ctx context.Context) string {
+		return web.GetTraceID(ctx)
+	}
+
+	log = logger.NewWithEvents(
+		os.Stdout,
+		logger.LevelInfo,
+		"SALES",
+		traceIDFn,
+		events,
+	)
 
 	ctx := context.Background()
 
