@@ -2,6 +2,7 @@ package mid
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/ArditZubaku/service/app/sdk/errs"
@@ -46,9 +47,11 @@ func Errors(log *logger.Logger) web.MidHandler {
 			}
 
 			if err := mid.Errors(ctx, log, handler); err != nil {
-				ourErr := err.(errs.Error)
-				if err := web.Respond(ctx, w, ourErr, codeStatus[ourErr.Code.Value()]); err != nil {
-					return err
+				var ourErr errs.Error
+				if errors.As(err, &ourErr) {
+					if err := web.Respond(ctx, w, ourErr, codeStatus[ourErr.Code.Value()]); err != nil {
+						return err
+					}
 				}
 			}
 
