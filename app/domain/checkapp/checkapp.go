@@ -42,3 +42,16 @@ func testerr(ctx context.Context, w http.ResponseWriter, r *http.Request) error 
 
 	return web.Respond(ctx, w, status, http.StatusOK)
 }
+
+func testpanic(ctx context.Context, w http.ResponseWriter, _ *http.Request) error {
+	if n := rand.Intn(100); n%2 == 0 {
+		panic("We are panicking on purpose")
+	}
+	status := struct {
+		Status string `json:"status"`
+	}{
+		Status: "OK",
+	}
+
+	return web.Respond(ctx, w, status, http.StatusOK)
+}
