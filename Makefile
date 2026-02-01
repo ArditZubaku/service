@@ -4,13 +4,13 @@ SHELL_PATH = /bin/ash
 SHELL = $(if $(wildcard $(SHELL_PATH)),/bin/ash,/bin/bash)
 
 run:
-		go run api/services/sales/main.go | go run api/tooling/logfmt/main.go
+		go run api/cmd/services/sales/main.go | go run api/cmd/tooling/logfmt/main.go
 
 help:
-		go run api/services/sales/main.go --help
+		go run api/cmd/services/sales/main.go --help
 
 version:
-		go run api/services/sales/main.go --version
+		go run api/cmd/services/sales/main.go --version
 
 curl-test:
 		curl -il -X GET http://localhost:3000/test
@@ -23,6 +23,9 @@ curl-ready:
 
 curl-testerr:
 		curl -il -X GET http://localhost:3000/testerr
+
+curl-testpanic:
+		curl -il -X GET http://localhost:3000/testpanic
 
 # ==============================================================================
 # Modules support
@@ -125,7 +128,7 @@ dev-update: build dev-load dev-restart
 dev-update-apply: build dev-load dev-apply
 
 dev-logs:
-	kubectl logs --namespace=$(NAMESPACE) -l app=$(SALES_APP) --all-containers=true -f --tail=100 --max-log-requests=6 | go run api/tooling/logfmt/main.go -service=$(SALES_APP)
+	kubectl logs --namespace=$(NAMESPACE) -l app=$(SALES_APP) --all-containers=true -f --tail=100 --max-log-requests=6 | go run api/cmd/tooling/logfmt/main.go -service=$(SALES_APP)
 
 # ------------------------------------------------------------------------------
 
