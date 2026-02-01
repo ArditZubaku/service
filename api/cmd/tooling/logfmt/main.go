@@ -16,6 +16,11 @@ import (
 
 var service string
 
+const (
+	colorRed   = "\033[31m"
+	colorReset = "\033[0m"
+)
+
 func init() {
 	flag.StringVar(&service, "service", "", "filter which service to see")
 
@@ -58,31 +63,45 @@ func main() {
 		// Build out the know portions of the log in the order
 		// I want them in.
 		b.Reset()
-		b.WriteString(fmt.Sprintf("%s: %s: %s: %s: %s: %s: ",
+
+		line := fmt.Sprintf("%s: %s: %s: %s: %s: %s: ",
 			m["service"],
 			m["time"],
 			m["file"],
 			m["level"],
 			traceID,
 			m["msg"],
-		))
+		)
 
-		// Add the rest of the keys ignoring the ones we already
-		// added for the log.
+		isPanic := strings.Contains(
+			strings.ToLower(fmt.Sprint(m["ERROR"])),
+			"panic",
+		)
+
+		if isPanic {
+			b.WriteString(colorRed)
+		}
+
+		b.WriteString(line)
+
+		first := true
 		for k, v := range m {
 			switch k {
 			case "service", "time", "file", "level", "trace_id", "msg":
 				continue
 			}
-
-			// It's nice to see the key[value] in this format
-			// especially since map ordering is random.
-			b.WriteString(fmt.Sprintf("%s[%v]: ", k, v))
+			if !first {
+				b.WriteString(": ")
+			}
+			first = false
+			b.WriteString(fmt.Sprintf("%s[%v]", k, v))
 		}
 
-		// Write the new log format, removing the last :
-		out := b.String()
-		fmt.Println(out[:len(out)-2])
+		if isPanic {
+			b.WriteString(colorReset)
+		}
+
+		fmt.Println(b.String())
 	}
 
 	if err := scanner.Err(); err != nil {
