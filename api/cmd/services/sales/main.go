@@ -149,8 +149,14 @@ func run(ctx context.Context, log *logger.Logger) error {
 	signal.Notify(shutdown, syscall.SIGINT, syscall.SIGTERM)
 
 	api := http.Server{
-		Addr:         cfg.Web.APIHost,
-		Handler:      mux.WebAPI(shutdown, mid.Logger(log), mid.Errors(log), mid.Panics()),
+		Addr: cfg.Web.APIHost,
+		Handler: mux.WebAPI(
+			shutdown,
+			mid.Logger(log),
+			mid.Errors(log),
+			mid.Metrics(),
+			mid.Panics(),
+		),
 		ReadTimeout:  cfg.Web.ReadTimeout,
 		WriteTimeout: cfg.Web.WriteTimeout,
 		IdleTimeout:  cfg.Web.IdleTimeout,
