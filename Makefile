@@ -141,7 +141,7 @@ dev-describe-sales:
 # ==============================================================================
 # Metrics and Tracing
 
-metrics-view-sc:
+metrics:
 	expvarmon -ports="localhost:3010" -vars="build,requests,goroutines,errors,panics,mem:memstats.HeapAlloc,mem:memstats.HeapSys,mem:memstats.Sys"
 
 statsviz:
