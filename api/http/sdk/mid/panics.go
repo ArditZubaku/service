@@ -9,21 +9,14 @@ import (
 )
 
 func Panics() web.MidHandler {
-	var m web.MidHandler = func(handler web.Handler) web.Handler {
-		var h web.Handler = func(
-			ctx context.Context,
-			w http.ResponseWriter,
-			r *http.Request,
-		) error {
-			var handler mid.Handler = func(ctx context.Context) error {
-				return handler(ctx, w, r)
-			}
-
-			return mid.Panics(ctx, handler)
+	return func(handler web.Handler) web.Handler {
+		return func(ctx context.Context, w http.ResponseWriter, r *http.Request) error {
+			return mid.Panics(
+				ctx,
+				func(ctx context.Context) error {
+					return handler(ctx, w, r)
+				},
+			)
 		}
-
-		return h
 	}
-
-	return m
 }

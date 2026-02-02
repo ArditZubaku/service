@@ -36,36 +36,38 @@ func init() {
 
 // Errors executes the errors middleware functionality.
 func Errors(log *logger.Logger) web.MidHandler {
-	var m web.MidHandler = func(handler web.Handler) web.Handler {
-		var h web.Handler = func(
-			ctx context.Context,
-			w http.ResponseWriter,
-			r *http.Request,
-		) error {
-			var handler mid.Handler = func(ctx context.Context) error {
-				return handler(ctx, w, r)
+	return func(next web.Handler) web.Handler {
+		return func(ctx context.Context, w http.ResponseWriter, r *http.Request) error {
+			err := mid.Errors(
+				ctx,
+				log,
+				func(ctx context.Context) error {
+					return next(ctx, w, r)
+				},
+			)
+
+			if err == nil {
+				return nil
 			}
 
-			if err := mid.Errors(ctx, log, handler); err != nil {
-				var ourErr errs.Error
-				if errors.As(err, &ourErr) {
-					if err := web.Respond(ctx, w, ourErr, codeStatus[ourErr.Code.Value()]); err != nil {
-						return err
-					}
+			var ourErr errs.Error
+			if errors.As(err, &ourErr) {
+				if writeErr := web.Respond(
+					ctx,
+					w,
+					ourErr,
+					codeStatus[ourErr.Code.Value()],
+				); writeErr != nil {
+					return writeErr
 				}
+			}
 
-				// If we receive the shutdown err we need to return it
-				// back to the base handler to shut down the service.
-				if web.IsShutdown(err) {
-					return err
-				}
+			// Propagate shutdown signal to the base handler
+			if web.IsShutdown(err) {
+				return err
 			}
 
 			return nil
 		}
-
-		return h
 	}
-
-	return m
 }
