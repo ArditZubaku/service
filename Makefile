@@ -27,6 +27,9 @@ curl-testerr:
 curl-testpanic:
 		curl -il -X GET http://localhost:3000/testpanic
 
+admin:
+		go run api/cmd/tooling/admin/main.go
+
 # RSA Keys
 # 	To generate a private/public key PEM file.
 # 	$ openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
